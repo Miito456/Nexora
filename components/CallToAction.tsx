@@ -10,7 +10,7 @@ interface CTAProps {
 
 export function CallToAction({ onOpenWaitlist, onOpenDemo }: CTAProps) {
   return (
-    <section className="py-12 sm:py-20">
+    <section className="pt-4 sm:pt-6 pb-12 sm:pb-16">
       <div className="mx-auto w-[min(900px,100%-48px)]">
         <div className="relative overflow-hidden rounded-3xl py-16 sm:py-20 px-6 sm:px-12 text-center shadow-2xl">
           {/* Alpine Background */}

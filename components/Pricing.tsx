@@ -78,7 +78,7 @@ export function Pricing({ onOpenWaitlist }: PricingProps) {
   ];
 
   return (
-    <section id="pricing" className="relative py-20 sm:py-32">
+    <section id="pricing" className="relative py-12 sm:py-20">
       <div className="mx-auto w-[min(1200px,100%-48px)]">
         {/* Head + Billing Toggle */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 mb-16">
