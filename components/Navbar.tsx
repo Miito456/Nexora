@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Volume2, VolumeX, Menu, X, ArrowRight } from "lucide-react";
 import { sound } from "@/lib/audio";
+import { SoundOnIcon, SoundOffIcon, MenuIcon, CloseIcon } from "@/components/Icons";
 
 interface NavbarProps {
   onOpenWaitlist: (plan?: string) => void;
@@ -33,8 +33,7 @@ export function Navbar({ onOpenWaitlist, onOpenLogin }: NavbarProps) {
       }
       lastScrollY = currentScrollY;
 
-      // Section tracker
-      const sections = ["hero", "how", "product", "pricing", "testimonials", "footer"];
+      const sections = ["hero", "workflow", "workspace", "pricing", "footer"];
       for (const id of sections) {
         const el = document.getElementById(id);
         if (el) {
@@ -57,51 +56,40 @@ export function Navbar({ onOpenWaitlist, onOpenLogin }: NavbarProps) {
   };
 
   const navLinks = [
-    { label: "Product", href: "#product", id: "product" },
-    { label: "Solutions", href: "#how", id: "how" },
+    { label: "Workflow", href: "#workflow", id: "workflow" },
+    { label: "Workspace", href: "#workspace", id: "workspace" },
     { label: "Pricing", href: "#pricing", id: "pricing" },
-    { label: "Blog", href: "#testimonials", id: "testimonials" },
-    { label: "Company", href: "#footer", id: "footer" },
+    { label: "Contact", href: "#footer", id: "footer" },
   ];
 
   return (
     <>
       <header
-        className={`fixed left-0 right-0 top-3 z-50 transition-all duration-500 ${
-          isHidden ? "-translate-y-28" : "translate-y-0"
-        }`}
+        className={`fixed left-0 right-0 top-0 z-50 transition-transform duration-300 ${
+          isHidden ? "-translate-y-full" : "translate-y-0"
+        } ${isScrolled ? "nav-header-blur" : "bg-transparent border-b border-transparent"}`}
       >
-        <div
-          className={`mx-auto flex w-[min(1280px,100%-24px)] items-center justify-between rounded-full px-5 py-2.5 transition-all duration-400 ${
-            isScrolled
-              ? "glass-nav shadow-2xl shadow-black/60"
-              : "bg-transparent border border-transparent"
-          }`}
-        >
+        <div className="mx-auto flex w-[min(1240px,100%-32px)] items-center justify-between py-3.5">
           {/* Brand Logo */}
           <Link
             href="#top"
-            className="group flex items-center gap-2 text-white transition-transform duration-300 hover:scale-105"
+            className="group flex items-center gap-2.5 text-ink"
             onClick={() => sound.play("click")}
           >
-            <svg
-              className="h-7 w-7 transition-transform duration-500 group-hover:-rotate-12"
-              viewBox="0 0 32 32"
-              fill="none"
-            >
+            <svg className="h-6 w-6 text-ink" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <path
-                d="M8 23V9l8 8 8-8v14"
+                d="M7 24V8l9 9 9-9v16"
                 stroke="currentColor"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeWidth="2.4"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
               />
-              <circle cx="16" cy="25" r="1.8" fill="currentColor" />
             </svg>
+            <span className="font-display text-2xl tracking-tight text-ink">Nexora</span>
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="relative hidden md:flex items-center gap-1">
+          <nav className="relative hidden md:flex items-center gap-1" aria-label="Primary">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -109,16 +97,16 @@ export function Navbar({ onOpenWaitlist, onOpenLogin }: NavbarProps) {
                   key={link.href}
                   href={link.href}
                   onClick={() => sound.play("click")}
-                  className={`relative px-4 py-1.5 text-[13.5px] transition-colors ${
-                    isActive ? "text-white font-medium" : "text-white/70 hover:text-white"
+                  className={`relative px-3.5 py-1.5 text-sm transition-colors ${
+                    isActive ? "text-ink font-medium" : "text-ink-secondary hover:text-ink"
                   }`}
                 >
                   {link.label}
                   {isActive && (
                     <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 z-[-1] rounded-full bg-white/10 backdrop-blur-sm"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      layoutId="nav-underline"
+                      className="absolute bottom-0 left-3.5 right-3.5 h-[1.5px] bg-copper"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
                 </Link>
@@ -131,15 +119,15 @@ export function Navbar({ onOpenWaitlist, onOpenLogin }: NavbarProps) {
             {/* Sound Toggle Button */}
             <button
               onClick={toggleSound}
-              className={`grid h-8 w-8 place-items-center rounded-full border transition-all duration-300 ${
+              className={`grid h-8 w-8 place-items-center rounded-[3px] border transition-colors ${
                 soundActive
-                  ? "border-white/50 bg-white/15 text-white"
-                  : "border-white/10 bg-white/5 text-white/50 hover:text-white hover:border-white/30"
+                  ? "border-copper bg-surface text-ink"
+                  : "border-line-bright bg-canvas-subtle text-ink-secondary hover:text-ink"
               }`}
               title={`Sound effects: ${soundActive ? "On" : "Off"}`}
               aria-label="Toggle sound effects"
             >
-              {soundActive ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              {soundActive ? <SoundOnIcon className="h-4 w-4" /> : <SoundOffIcon className="h-4 w-4" />}
             </button>
 
             <button
@@ -147,7 +135,7 @@ export function Navbar({ onOpenWaitlist, onOpenLogin }: NavbarProps) {
                 sound.play("click");
                 onOpenLogin();
               }}
-              className="hidden sm:inline-block text-[13.5px] text-white/80 transition-colors hover:text-white"
+              className="hidden sm:inline-block px-2 py-1 text-sm text-ink-secondary transition-colors hover:text-ink"
             >
               Log in
             </button>
@@ -157,10 +145,10 @@ export function Navbar({ onOpenWaitlist, onOpenLogin }: NavbarProps) {
                 sound.play("click");
                 onOpenWaitlist();
               }}
-              className="btn-shimmer hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#f5f4f2] px-4 py-2 text-[13px] font-medium text-[#0c0b0b] shadow-lg shadow-white/10 hover:shadow-white/25"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-[3px] bg-paper px-4 py-2 text-sm font-semibold text-paper-ink transition-colors hover:bg-copper-soft"
             >
-              Join waitlist
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              <span>Request access</span>
+              <span aria-hidden="true">→</span>
             </button>
 
             {/* Mobile Hamburger Button */}
@@ -169,71 +157,60 @@ export function Navbar({ onOpenWaitlist, onOpenLogin }: NavbarProps) {
                 sound.play("pop");
                 setIsMobileMenuOpen(!isMobileMenuOpen);
               }}
-              className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white md:hidden"
+              className="grid h-9 w-9 place-items-center rounded-[3px] border border-line-bright bg-surface text-ink md:hidden"
               aria-label="Toggle mobile menu"
             >
-              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {isMobileMenuOpen ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer Menu (Solid opaque surface, no glassmorphism) */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, clipPath: "circle(0% at calc(100% - 30px) 30px)" }}
-            animate={{ opacity: 1, clipPath: "circle(150% at calc(100% - 30px) 30px)" }}
-            exit={{ opacity: 0, clipPath: "circle(0% at calc(100% - 30px) 30px)" }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-40 flex flex-col justify-center bg-[#0c0b0b]/95 px-8 backdrop-blur-2xl md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-40 flex flex-col justify-center bg-canvas px-8 md:hidden"
           >
-            <div className="flex flex-col gap-6">
-              {navLinks.map((link, i) => (
-                <motion.div
+            <div className="flex flex-col gap-5 border-t border-line pt-6">
+              {navLinks.map((link) => (
+                <Link
                   key={link.href}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 + i * 0.05 }}
+                  href={link.href}
+                  onClick={() => {
+                    sound.play("click");
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="font-display text-4xl font-normal tracking-tight text-ink hover:text-copper-soft"
                 >
-                  <Link
-                    href={link.href}
-                    onClick={() => {
-                      sound.play("click");
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="text-4xl font-light tracking-tight text-white hover:text-accent"
-                  >
-                    {link.label}
-                  </Link>
-                </motion.div>
+                  {link.label}
+                </Link>
               ))}
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="mt-6 flex flex-col gap-3"
-              >
+              <div className="mt-6 flex flex-col gap-3 border-t border-line pt-6">
                 <button
                   onClick={() => {
                     setIsMobileMenuOpen(false);
                     onOpenWaitlist();
                   }}
-                  className="w-full rounded-full bg-[#f5f4f2] py-3 text-center text-sm font-semibold text-[#0c0b0b]"
+                  className="w-full rounded-[3px] bg-paper py-3 text-center text-sm font-semibold text-paper-ink"
                 >
-                  Join waitlist
+                  Request access
                 </button>
                 <button
                   onClick={() => {
                     setIsMobileMenuOpen(false);
                     onOpenLogin();
                   }}
-                  className="w-full rounded-full border border-white/20 py-3 text-center text-sm font-medium text-white"
+                  className="w-full rounded-[3px] border border-line-bright py-3 text-center text-sm font-medium text-ink"
                 >
                   Log in
                 </button>
-              </motion.div>
+              </div>
             </div>
           </motion.div>
         )}

@@ -3,45 +3,23 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { Sparkles, ArrowRight } from "lucide-react";
 import { sound } from "@/lib/audio";
+import { USERS } from "@/lib/data";
 
 interface HeroProps {
   onOpenWaitlist: () => void;
 }
 
 export function Hero({ onOpenWaitlist }: HeroProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [count, setCount] = useState(0);
+  const [heroRoles, setHeroRoles] = useState<Record<number, "Admin" | "Editor" | "Viewer">>({
+    0: "Admin",
+    1: "Admin",
+    2: "Editor",
+    3: "Editor",
+  });
 
-  // Parallax scroll transforms
-  const { scrollY } = useScroll();
-  const bgY = useTransform(scrollY, [0, 800], [0, 180]);
-  const contentY = useTransform(scrollY, [0, 800], [0, 120]);
-  const contentOpacity = useTransform(scrollY, [0, 600], [1, 0.1]);
-
-  // Number counter ticker
-  useEffect(() => {
-    let start = 0;
-    const target = 2480;
-    const duration = 2000;
-    const startTime = performance.now();
-
-    const animateTicker = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const easeOut = 1 - Math.pow(1 - progress, 4);
-      setCount(Math.round(target * easeOut));
-      if (progress < 1) requestAnimationFrame(animateTicker);
-    };
-
-    const timer = setTimeout(() => requestAnimationFrame(animateTicker), 600);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // 2D alpine floating particles on canvas
+  // Subtle 2D alpine snowfall particles
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -58,20 +36,20 @@ export function Hero({ onOpenWaitlist }: HeroProps) {
     };
     window.addEventListener("resize", onResize);
 
-    const count = Math.round((w * h) / 16000);
-    const particles = Array.from({ length: count }, () => ({
+    const particleCount = Math.round((w * h) / 20000);
+    const particles = Array.from({ length: particleCount }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: Math.random() * 1.6 + 0.3,
-      vx: Math.random() * 0.3 - 0.1,
-      vy: Math.random() * 0.35 + 0.08,
-      o: Math.random() * 0.5 + 0.15,
+      r: Math.random() * 1.4 + 0.3,
+      vx: Math.random() * 0.25 - 0.1,
+      vy: Math.random() * 0.3 + 0.08,
+      o: Math.random() * 0.4 + 0.15,
       t: Math.random() * Math.PI * 2,
     }));
 
     let mouseX = 0;
     const onMouseMove = (e: MouseEvent) => {
-      mouseX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 0.45;
     };
     window.addEventListener("mousemove", onMouseMove);
 
@@ -80,7 +58,7 @@ export function Hero({ onOpenWaitlist }: HeroProps) {
       ctx.clearRect(0, 0, w, h);
       particles.forEach((p) => {
         p.t += 0.01;
-        p.x += p.vx + Math.sin(p.t) * 0.15 + mouseX;
+        p.x += p.vx + Math.sin(p.t) * 0.12 + mouseX;
         p.y += p.vy;
         if (p.y > h) {
           p.y = -5;
@@ -91,7 +69,7 @@ export function Hero({ onOpenWaitlist }: HeroProps) {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${p.o})`;
+        ctx.fillStyle = `rgba(244,241,234,${p.o})`;
         ctx.fill();
       });
       animId = requestAnimationFrame(render);
@@ -106,150 +84,132 @@ export function Hero({ onOpenWaitlist }: HeroProps) {
     };
   }, []);
 
-  const headline = "Everything your team, in one place";
+  const cycleRole = (id: number) => {
+    sound.play("click");
+    const order: Array<"Admin" | "Editor" | "Viewer"> = ["Admin", "Editor", "Viewer"];
+    setHeroRoles((prev) => {
+      const current = prev[id] || "Editor";
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      return { ...prev, [id]: next };
+    });
+  };
+
+  const previewMembers = USERS.slice(0, 4);
 
   return (
     <section
       id="hero"
-      ref={containerRef}
-      className="relative mx-2 sm:mx-3 mt-3 flex min-h-[640px] max-h-[1000px] h-[calc(100vh-24px)] items-start justify-center overflow-hidden rounded-[24px] sm:rounded-[32px] pt-24 sm:pt-32"
+      className="relative flex min-h-[680px] items-end overflow-hidden border-b border-line pt-28 pb-16 sm:pt-36 sm:pb-24"
     >
-      {/* Background Image with Parallax */}
-      <motion.div style={{ y: bgY }} className="absolute inset-[-6%] z-0">
+      {/* Full-bleed Alpine Photography */}
+      <div className="absolute inset-0 z-0">
         <Image
           src="/images/hero.jpg"
-          alt="Alpine mountain sunrise"
+          alt="Alpine mountain ridge at sunrise"
           fill
           priority
-          className="object-cover brightness-95"
+          className="object-cover object-center"
           sizes="100vw"
         />
-        {/* Soft atmospheric gradient shades */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-[#0c0b0b]/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,rgba(0,0,0,0.2),transparent_70%)]" />
-      </motion.div>
+        {/* High-contrast atmospheric scrim for effortless readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-canvas/95 via-canvas/80 to-canvas/65" />
+        <div className="absolute inset-0 bg-gradient-to-t from-canvas via-transparent to-canvas/60" />
+      </div>
 
-      {/* Floating Canvas Particles */}
+      {/* Subtle Canvas Particles */}
       <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-10 h-full w-full" />
 
-      {/* Hero Center Content */}
-      <motion.div
-        style={{ y: contentY, opacity: contentOpacity }}
-        className="relative z-20 mx-auto flex max-w-4xl flex-col items-center px-4 text-center"
-      >
-        {/* Top Tag Pill */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <Link
-            href="#how"
-            className="group mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] uppercase tracking-wider text-white/90 backdrop-blur-md transition-all hover:bg-white/20"
-          >
-            <span>See the bigger picture</span>
-            <span className="flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-white">
-              <Sparkles className="h-3 w-3 text-accent animate-pulse" /> Nexora
-            </span>
-          </Link>
-        </motion.div>
+      {/* Asymmetric Left-Aligned Editorial Layout + Immediate Product Preview */}
+      <div className="relative z-20 mx-auto grid w-[min(1240px,100%-32px)] sm:w-[min(1240px,100%-48px)] grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-14 items-end">
+        {/* Left Column: Editorial Headline & Direct Actions */}
+        <div className="text-left">
+          <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-[82px] font-normal leading-[0.98] tracking-[-0.02em] text-ink">
+            Every member, role,
+            <br />
+            and deal on <span className="italic text-copper-soft">one ledger</span>.
+          </h1>
 
-        {/* Animated Split-Words Headline */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-normal tracking-tight text-white drop-shadow-md">
-          {headline.split(",").map((line, idx) => (
-            <span key={idx} className="block overflow-hidden pb-1">
-              <motion.span
-                initial={{ y: "110%", rotate: 2 }}
-                animate={{ y: 0, rotate: 0 }}
-                transition={{
-                  duration: 0.9,
-                  delay: 0.2 + idx * 0.15,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="inline-block"
-              >
-                {line}
-                {idx === 0 ? "," : ""}
-              </motion.span>
-            </span>
-          ))}
-        </h1>
-
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.55 }}
-          className="mt-5 max-w-md text-sm sm:text-base text-white/80"
-        >
-          Manage members, permissions, activity, and account states without jumping between screens.
-        </motion.p>
-
-        {/* Primary CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.7 }}
-          className="mt-7 flex items-center gap-3"
-        >
-          <button
-            onClick={() => {
-              sound.play("click");
-              onOpenWaitlist();
-            }}
-            className="btn-shimmer flex items-center gap-2 rounded-full bg-[#f5f4f2] px-6 py-3 text-sm font-semibold text-[#0c0b0b] shadow-xl shadow-black/40 hover:scale-105"
-          >
-            Join waitlist
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </motion.div>
-
-        {/* Waitlist Social Proof Counter */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.85 }}
-          className="mt-7 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-white/80"
-        >
-          <div className="flex -space-x-2">
-            {[
-              { label: "LK", hue: 20 },
-              { label: "EP", hue: 200 },
-              { label: "MO", hue: 320 },
-              { label: "RJ", hue: 140 },
-            ].map((av, i) => (
-              <span
-                key={i}
-                className="grid h-7 w-7 place-items-center rounded-full border-2 border-black/60 text-[10px] font-bold text-white shadow-sm"
-                style={{
-                  background: `linear-gradient(135deg, hsl(${av.hue} 65% 58%), hsl(${av.hue + 40} 55% 32%))`,
-                }}
-              >
-                {av.label}
-              </span>
-            ))}
-          </div>
-          <p>
-            <strong className="text-white font-semibold tabular-nums">
-              {count.toLocaleString()}
-            </strong>
-            + teams already on the waitlist
+          <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-ink-secondary">
+            Nexora replaces scattered spreadsheets and permission tickets with a single operational
+            directory. Onboard teammates, change access levels, and track active deals without
+            switching screens.
           </p>
-        </motion.div>
-      </motion.div>
 
-      {/* Scroll Down Indicator */}
-      <Link
-        href="#logos"
-        aria-label="Scroll to content"
-        className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 flex h-10 w-6 items-start justify-center rounded-full border border-white/40 p-1.5 transition-colors hover:border-white"
-      >
-        <motion.span
-          animate={{ y: [0, 12, 0], opacity: [1, 0.2, 1] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          className="h-2 w-1 rounded-full bg-white"
-        />
-      </Link>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <button
+              onClick={() => {
+                sound.play("click");
+                onOpenWaitlist();
+              }}
+              className="rounded-[3px] bg-paper px-6 py-3 text-sm font-semibold text-paper-ink transition-colors hover:bg-copper-soft"
+            >
+              Request workspace access →
+            </button>
+            <Link
+              href="#workspace"
+              onClick={() => sound.play("click")}
+              className="border-b border-ink-secondary pb-1 text-sm font-medium text-ink transition-colors hover:border-copper-soft hover:text-copper-soft"
+            >
+              Try the interactive console ↓
+            </Link>
+          </div>
+        </div>
+
+        {/* Right Column: Live Product Preview Right Above the Fold */}
+        <div className="w-full rounded-[4px] border border-line-bright bg-surface shadow-2xl">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 bg-moss" aria-hidden="true" />
+              <span className="font-mono text-xs uppercase tracking-wider text-ink">
+                Directory Snapshot
+              </span>
+            </div>
+            <span className="font-mono text-xs text-ink-muted">Click a role to test</span>
+          </div>
+
+          <div className="divide-y divide-line">
+            {previewMembers.map((member) => {
+              const role = heroRoles[member.id] || member.role;
+              return (
+                <div
+                  key={member.id}
+                  className="flex items-center justify-between gap-3 px-4 py-3 text-xs sm:text-sm"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line-bright font-mono text-[11px] font-medium text-ink"
+                      style={{ backgroundColor: member.tone }}
+                    >
+                      {member.name.slice(0, 2).toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-medium text-ink truncate">{member.name}</p>
+                      <p className="text-xs text-ink-muted truncate">{member.email}</p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => cycleRole(member.id)}
+                    className={`shrink-0 rounded-[2px] border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
+                      role === "Admin"
+                        ? "border-copper bg-copper text-paper-ink"
+                        : "border-line-bright bg-surface-raised text-ink hover:border-ink-muted"
+                    }`}
+                  >
+                    {role}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between border-t border-line bg-canvas-subtle px-4 py-2.5 font-mono text-[11px] text-ink-secondary">
+            <span>{USERS.length} seats provisioned</span>
+            <span>Audit log synced</span>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

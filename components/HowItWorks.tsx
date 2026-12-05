@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Mail, Lock, BarChart3, MoreHorizontal, ArrowRight, User } from "lucide-react";
 import { sound } from "@/lib/audio";
 import { USERS } from "@/lib/data";
 
@@ -30,29 +29,33 @@ export function HowItWorks({ onOpenWaitlist }: HowItWorksProps) {
 
   const steps = [
     {
-      title: "Add Team Members",
-      desc: "Invite new users to your workspace with their email address.",
+      code: "01",
+      title: "Add team members by email",
+      desc: "Provision new seats in seconds and track pending invitations from one queue.",
     },
     {
-      title: "Assign Roles",
-      desc: "Give every person the right role — Admin, Editor or Viewer — in one click.",
+      code: "02",
+      title: "Assign scoped roles",
+      desc: "Give every person the right role (Admin, Editor, or Viewer) without editing config files.",
     },
     {
-      title: "Monitor Activity",
-      desc: "Follow deals, projects and logins in real time from a single feed.",
+      code: "03",
+      title: "Review live account activity",
+      desc: "Follow owned deals, active projects, and recent logins in a chronological stream.",
     },
     {
-      title: "Manage Access",
-      desc: "Grant, pause or revoke access instantly with granular permissions.",
+      code: "04",
+      title: "Revoke or pause access immediately",
+      desc: "Freeze billing, exports, or workspace entry in one toggle when roles change.",
     },
   ];
 
-  // Auto-progress steps
+  // Auto-progress steps when not interacting
   useEffect(() => {
     if (isPaused) return;
     const timer = setInterval(() => {
       setActiveStep((prev) => (prev + 1) % steps.length);
-    }, 5500);
+    }, 6000);
     return () => clearInterval(timer);
   }, [isPaused, steps.length]);
 
@@ -68,7 +71,7 @@ export function HowItWorks({ onOpenWaitlist }: HowItWorksProps) {
       if (i >= text.length) {
         clearInterval(typeInterval);
       }
-    }, 70);
+    }, 65);
     return () => clearInterval(typeInterval);
   }, [activeStep]);
 
@@ -83,21 +86,16 @@ export function HowItWorks({ onOpenWaitlist }: HowItWorksProps) {
   const charles = USERS[0];
 
   return (
-    <section id="how" className="relative py-20 sm:py-32">
-      <div className="mx-auto w-[min(1200px,100%-48px)]">
-        {/* Section Head */}
+    <section id="workflow" className="relative border-b border-line py-20 sm:py-28">
+      <div className="mx-auto w-[min(1240px,100%-32px)] sm:w-[min(1240px,100%-48px)]">
+        {/* Section Head (No eyebrow pill) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end mb-14">
-          <div>
-            <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-[11.5px] font-medium text-black">
-              How it works
-            </span>
-            <h2 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-white leading-tight">
-              Manage your team in Four simple steps
-            </h2>
-          </div>
-          <p className="text-sm text-muted max-w-md md:justify-self-end">
-            Invite team members, assign roles and permissions, then monitor their activity and manage
-            access from one centralized dashboard.
+          <h2 className="font-display text-4xl sm:text-5xl md:text-[54px] font-normal tracking-tight text-ink leading-[1.04]">
+            From first invite to access revocation, without IT tickets.
+          </h2>
+          <p className="text-sm sm:text-base text-ink-secondary max-w-md md:justify-self-end leading-relaxed">
+            Every permission change, role assignment, and seat removal happens in one place so
+            operations teams stay in control as headcount shifts.
           </p>
         </div>
 
@@ -105,53 +103,49 @@ export function HowItWorks({ onOpenWaitlist }: HowItWorksProps) {
         <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-16 items-center">
           {/* Steps List */}
           <div
-            className="flex flex-col gap-2"
+            className="flex flex-col border-t border-line"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
           >
             {steps.map((step, idx) => {
               const isActive = activeStep === idx;
-              const isPast = activeStep > idx;
 
               return (
                 <button
-                  key={idx}
+                  key={step.code}
+                  type="button"
                   onClick={() => {
                     sound.play("click");
                     setActiveStep(idx);
                   }}
-                  className="group relative w-full text-left py-4 border-b border-white/10 transition-colors"
+                  className="group relative w-full text-left py-5 border-b border-line transition-colors"
                 >
                   <div className="flex items-start gap-4">
-                    {/* Checkbox indicator */}
                     <span
-                      className={`grid h-5 w-5 place-items-center rounded border transition-all duration-300 mt-0.5 ${
-                        isActive || isPast
-                          ? "bg-white border-white text-black"
-                          : "border-white/40 text-transparent"
+                      className={`font-mono text-xs pt-1 transition-colors ${
+                        isActive ? "text-copper-soft font-medium" : "text-ink-muted"
                       }`}
                     >
-                      <Check className="h-3 w-3 stroke-[3]" />
+                      {step.code}
                     </span>
 
                     <div className="flex-1">
                       <h3
-                        className={`text-base font-medium transition-colors ${
-                          isActive ? "text-white" : "text-white/70 group-hover:text-white"
+                        className={`text-base sm:text-lg font-medium transition-colors ${
+                          isActive ? "text-ink" : "text-ink-secondary group-hover:text-ink"
                         }`}
                       >
                         {step.title}
                       </h3>
 
-                      {/* Animated expandable description */}
                       <AnimatePresence initial={false}>
                         {isActive && (
                           <motion.p
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.35, ease: "easeOut" }}
-                            className="mt-1.5 text-xs sm:text-sm text-muted max-w-sm overflow-hidden"
+                            transition={{ duration: 0.25, ease: "easeOut" }}
+                            className="mt-2 text-sm text-ink-secondary max-w-md overflow-hidden"
                           >
                             {step.desc}
                           </motion.p>
@@ -160,114 +154,107 @@ export function HowItWorks({ onOpenWaitlist }: HowItWorksProps) {
                     </div>
                   </div>
 
-                  {/* Step Progress Fill Line */}
-                  {isActive && !isPaused && (
-                    <motion.span
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: 5.5, ease: "linear" }}
-                      className="absolute bottom-0 left-0 h-[1.5px] w-full origin-left bg-white"
-                    />
+                  {/* Active indicator bar */}
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 h-[2px] w-full bg-copper" />
                   )}
                 </button>
               );
             })}
 
-            <div className="mt-6">
+            <div className="mt-7">
               <button
+                type="button"
                 onClick={() => {
                   sound.play("click");
                   onOpenWaitlist();
                 }}
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-transparent px-5 py-2.5 text-xs sm:text-sm font-medium text-white transition-all hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-[3px] border border-line-bright bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-copper hover:text-copper-soft"
               >
-                Try it now <ArrowRight className="h-3.5 w-3.5" />
+                Request early access <span aria-hidden="true">→</span>
               </button>
             </div>
           </div>
 
-          {/* Interactive Dynamic Glass Panel */}
+          {/* Interactive Opaque Panel over Alpine Photo */}
           <div
-            className="relative h-[420px] sm:h-[460px] w-full"
+            className="relative h-[430px] sm:h-[460px] w-full"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
           >
             {/* Background Alpine Peak */}
-            <div className="absolute inset-0 lg:inset-y-0 lg:left-0 lg:right-16 overflow-hidden rounded-3xl opacity-60 lg:opacity-100">
+            <div className="absolute inset-0 lg:inset-y-0 lg:left-0 lg:right-16 overflow-hidden rounded-[4px] border border-line">
               <Image
                 src="/images/peak.jpg"
                 alt="Alpenglow mountain peak"
                 fill
-                className="object-cover"
+                className="object-cover brightness-75"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />
             </div>
 
-            {/* Overlaid Frosted Glass Card */}
-            <div className="glass-panel absolute right-0 top-1/2 w-full max-w-sm -translate-y-1/2 rounded-2xl overflow-hidden shadow-2xl">
+            {/* Solid Architectural Inspector Card (No glassmorphism) */}
+            <div className="absolute right-0 top-1/2 w-full max-w-sm -translate-y-1/2 rounded-[4px] border border-line-bright bg-surface shadow-2xl overflow-hidden">
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 text-sm text-white font-medium">
-                <div className="flex items-center gap-2">
-                  <User className="h-4 w-4 text-muted" />
-                  <span>
-                    {activeStep === 0 && "Invite Members"}
-                    {activeStep === 1 && "User Details"}
-                    {activeStep === 2 && "User Activity"}
-                    {activeStep === 3 && "Access Control"}
-                  </span>
-                </div>
-                <MoreHorizontal className="h-4 w-4 text-muted cursor-pointer hover:text-white" />
+              <div className="flex items-center justify-between border-b border-line bg-canvas-subtle px-5 py-3.5 text-sm text-ink font-medium">
+                <span>
+                  {activeStep === 0 && "Invite Members"}
+                  {activeStep === 1 && "Role Assignment"}
+                  {activeStep === 2 && "Member Activity"}
+                  {activeStep === 3 && "Access Switches"}
+                </span>
+                <span className="font-mono text-xs text-ink-muted">0{activeStep + 1} / 04</span>
               </div>
 
-              {/* Dynamic Body based on active step */}
-              <div className="p-5 min-h-[280px]">
+              {/* Dynamic Body */}
+              <div className="p-5 min-h-[290px]">
                 <AnimatePresence mode="wait">
                   {/* Step 0: Invite */}
                   {activeStep === 0 && (
                     <motion.div
                       key="step0"
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.3 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
                       className="space-y-4"
                     >
-                      <p className="text-xs text-muted">Invite by email</p>
+                      <p className="text-xs font-medium text-ink-secondary">Invite by work email</p>
                       <div className="flex gap-2">
-                        <div className="flex flex-1 items-center gap-2 rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-xs text-white">
-                          <Mail className="h-4 w-4 text-muted" />
+                        <div className="flex flex-1 items-center gap-1.5 rounded-[3px] border border-line-bright bg-canvas px-3 py-2 text-xs text-ink font-mono">
                           <span>{typedEmail}</span>
-                          <span className="inline-block h-3.5 w-[1px] bg-white animate-pulse" />
+                          <span className="inline-block h-3.5 w-[1.5px] bg-copper" aria-hidden="true" />
                         </div>
                         <button
+                          type="button"
                           onClick={handleAddInvite}
-                          className="rounded-xl bg-white px-3 py-2 text-xs font-semibold text-black hover:bg-white/90"
+                          className="rounded-[3px] bg-paper px-3.5 py-2 text-xs font-semibold text-paper-ink hover:bg-copper-soft transition-colors"
                         >
                           Invite
                         </button>
                       </div>
 
-                      <p className="text-xs text-muted pt-1">Recent invites</p>
+                      <p className="text-xs font-medium text-ink-secondary pt-1">Recent invitations</p>
                       <div className="space-y-2">
                         {invites.map((inv, idx) => (
                           <div
                             key={idx}
-                            className="flex items-center justify-between rounded-xl border border-white/5 bg-white/5 p-2.5 text-xs text-white"
+                            className="flex items-center justify-between rounded-[3px] border border-line bg-canvas-subtle p-2.5 text-xs text-ink"
                           >
                             <div className="flex items-center gap-2.5">
-                              <span className="grid h-7 w-7 place-items-center rounded-full bg-accent/20 text-[10px] font-bold text-accent">
+                              <span className="grid h-7 w-7 place-items-center rounded-[2px] border border-line-bright bg-surface-raised font-mono text-[10px] font-medium text-ink">
                                 {inv.name.slice(0, 2).toUpperCase()}
                               </span>
                               <div>
                                 <p className="font-medium leading-none">{inv.name}</p>
-                                <span className="text-[10px] text-muted">{inv.email}</span>
+                                <span className="text-[11px] text-ink-muted">{inv.email}</span>
                               </div>
                             </div>
                             <span
-                              className={`rounded-md px-2 py-0.5 text-[10px] font-medium ${
+                              className={`rounded-[2px] px-2 py-0.5 font-mono text-[10px] font-medium ${
                                 inv.status === "Joined"
-                                  ? "bg-emerald/15 text-emerald"
-                                  : "bg-accent/15 text-accent"
+                                  ? "bg-surface-raised text-moss"
+                                  : "bg-surface-raised text-copper-soft"
                               }`}
                             >
                               {inv.status}
@@ -282,64 +269,67 @@ export function HowItWorks({ onOpenWaitlist }: HowItWorksProps) {
                   {activeStep === 1 && (
                     <motion.div
                       key="step1"
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.3 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
                       className="space-y-4"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-tr from-orange-500 to-amber-300 text-sm font-bold text-white shadow-lg">
+                        <span
+                          className="grid h-11 w-11 place-items-center rounded-[3px] border border-line-bright font-mono text-sm font-medium text-ink"
+                          style={{ backgroundColor: charles.tone }}
+                        >
                           CL
                         </span>
                         <div>
-                          <strong className="block text-sm font-medium text-white">
+                          <strong className="block text-sm font-medium text-ink">
                             {charles.name}
                           </strong>
-                          <span className="text-xs text-muted">{charles.email}</span>
+                          <span className="text-xs text-ink-muted">{charles.email}</span>
                         </div>
                       </div>
 
-                      <p className="text-xs text-muted pt-1">Choose a role</p>
+                      <p className="text-xs font-medium text-ink-secondary pt-1">Select role scope</p>
                       <div className="grid grid-cols-3 gap-2">
                         {["Admin", "Editor", "Viewer"].map((role, i) => (
                           <button
                             key={role}
+                            type="button"
                             onClick={() => {
                               sound.play("click");
                               setSelectedRole(i);
                             }}
-                            className={`rounded-xl border p-2.5 text-left transition-all ${
+                            className={`rounded-[3px] border p-2.5 text-left transition-colors ${
                               selectedRole === i
-                                ? "bg-white text-black border-white shadow-lg"
-                                : "border-white/10 bg-white/5 text-white/70 hover:border-white/30"
+                                ? "bg-paper text-paper-ink border-paper"
+                                : "border-line-bright bg-canvas-subtle text-ink hover:border-ink-muted"
                             }`}
                           >
                             <strong className="block text-xs font-semibold">{role}</strong>
-                            <span className="text-[10px] opacity-70">
-                              {i === 0 ? "Full access" : i === 1 ? "Edit content" : "Read only"}
+                            <span
+                              className={`text-[11px] ${
+                                selectedRole === i ? "text-paper-muted" : "text-ink-muted"
+                              }`}
+                            >
+                              {i === 0 ? "Full access" : i === 1 ? "Edit records" : "Read only"}
                             </span>
                           </button>
                         ))}
                       </div>
 
-                      <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-white">
-                        <div className="flex items-center gap-2.5">
-                          <Lock className="h-4 w-4 text-accent" />
-                          <div>
-                            <p className="font-medium">Permissions</p>
-                            <span className="text-[10px] text-muted">
-                              {selectedRole === 0
-                                ? "24 of 24 enabled"
-                                : selectedRole === 1
-                                ? "16 of 24 enabled"
-                                : "6 of 24 enabled"}
-                            </span>
-                          </div>
+                      <div className="flex items-center justify-between rounded-[3px] border border-line bg-canvas-subtle p-3 text-xs text-ink">
+                        <div>
+                          <p className="font-medium">Active permissions</p>
+                          <span className="text-xs text-ink-secondary">
+                            {selectedRole === 0
+                              ? "24 of 24 capabilities enabled"
+                              : selectedRole === 1
+                              ? "16 of 24 capabilities enabled"
+                              : "6 of 24 capabilities enabled"}
+                          </span>
                         </div>
-                        <span className="text-[11px] underline text-muted cursor-pointer hover:text-white">
-                          View
-                        </span>
+                        <span className="font-mono text-xs text-copper-soft">Synced</span>
                       </div>
                     </motion.div>
                   )}
@@ -348,56 +338,53 @@ export function HowItWorks({ onOpenWaitlist }: HowItWorksProps) {
                   {activeStep === 2 && (
                     <motion.div
                       key="step2"
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.3 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
                       className="space-y-4"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-tr from-orange-500 to-amber-300 text-sm font-bold text-white shadow-lg">
+                        <span
+                          className="grid h-11 w-11 place-items-center rounded-[3px] border border-line-bright font-mono text-sm font-medium text-ink"
+                          style={{ backgroundColor: charles.tone }}
+                        >
                           CL
                         </span>
                         <div>
-                          <strong className="block text-sm font-medium text-white">
+                          <strong className="block text-sm font-medium text-ink">
                             {charles.name}
                           </strong>
-                          <div className="mt-1 flex gap-1.5">
-                            <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] text-white">
+                          <div className="mt-1 flex gap-1.5 font-mono text-[10px]">
+                            <span className="rounded-[2px] border border-line-bright bg-surface-raised px-1.5 py-0.5 text-ink">
                               Admin
                             </span>
-                            <span className="rounded bg-emerald/20 px-1.5 py-0.5 text-[10px] text-emerald">
+                            <span className="rounded-[2px] bg-surface-raised px-1.5 py-0.5 text-moss">
                               Active
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      <p className="text-xs text-muted pt-1">Weekly productivity</p>
+                      <p className="text-xs font-medium text-ink-secondary pt-1">Weekly actions logged</p>
                       <div className="flex items-end gap-1.5 h-20 pt-2 pb-1">
                         {[40, 65, 52, 85, 60, 94, 75].map((val, idx) => (
-                          <motion.div
+                          <div
                             key={idx}
-                            initial={{ scaleY: 0 }}
-                            animate={{ scaleY: 1 }}
-                            transition={{ duration: 0.6, delay: idx * 0.05 }}
                             style={{ height: `${val}%` }}
-                            className="flex-1 origin-bottom rounded-t bg-gradient-to-t from-white/20 to-white/90"
+                            className={`flex-1 rounded-t-[2px] ${
+                              idx === 5 ? "bg-copper" : "bg-ink-muted"
+                            }`}
                           />
                         ))}
                       </div>
 
-                      <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-white">
-                        <div className="flex items-center gap-2.5">
-                          <BarChart3 className="h-4 w-4 text-emerald" />
-                          <div>
-                            <p className="font-medium">Owned Deals</p>
-                            <span className="text-[10px] text-muted">12 active deals</span>
-                          </div>
+                      <div className="flex items-center justify-between rounded-[3px] border border-line bg-canvas-subtle p-3 text-xs text-ink">
+                        <div>
+                          <p className="font-medium">Owned Deals</p>
+                          <span className="text-xs text-ink-secondary">12 active deals in pipeline</span>
                         </div>
-                        <span className="text-[11px] underline text-muted cursor-pointer hover:text-white">
-                          View details
-                        </span>
+                        <span className="font-mono text-sm font-medium text-ink">12</span>
                       </div>
                     </motion.div>
                   )}
@@ -406,29 +393,33 @@ export function HowItWorks({ onOpenWaitlist }: HowItWorksProps) {
                   {activeStep === 3 && (
                     <motion.div
                       key="step3"
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.3 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
                       className="space-y-3"
                     >
                       {[
-                        { title: "Workspace access", desc: "Login & dashboard" },
-                        { title: "Billing & Plans", desc: "Invoices & subscriptions" },
-                        { title: "Data Export", desc: "CSV & automated API" },
-                        { title: "Suspend account", desc: "Temporarily freeze" },
+                        { title: "Workspace login", desc: "Directory and dashboard" },
+                        { title: "Billing and plans", desc: "Invoices and seat changes" },
+                        { title: "Data export", desc: "CSV downloads and API" },
+                        { title: "Freeze account", desc: "Revoke active sessions" },
                       ].map((item, idx) => {
                         const isOn = accessToggles[idx];
                         return (
                           <div
                             key={idx}
-                            className="flex items-center justify-between border-b border-white/5 pb-2 text-xs text-white"
+                            className="flex items-center justify-between border-b border-line pb-2.5 last:border-b-0 text-xs text-ink"
                           >
                             <div>
-                              <p className="font-medium">{item.title}</p>
-                              <span className="text-[10px] text-muted">{item.desc}</span>
+                              <p className="font-medium text-ink">{item.title}</p>
+                              <span className="text-[11px] text-ink-secondary">{item.desc}</span>
                             </div>
                             <button
+                              type="button"
+                              role="switch"
+                              aria-checked={isOn}
+                              aria-label={item.title}
                               onClick={() => {
                                 sound.play("pop");
                                 setAccessToggles((prev) => {
@@ -437,13 +428,17 @@ export function HowItWorks({ onOpenWaitlist }: HowItWorksProps) {
                                   return next;
                                 });
                               }}
-                              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                                isOn ? "bg-white" : "bg-white/20"
+                              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-[2px] border transition-colors ${
+                                isOn
+                                  ? "border-copper bg-copper"
+                                  : "border-line-bright bg-canvas"
                               }`}
                             >
                               <span
-                                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow-lg ring-0 transition duration-200 ease-in-out ${
-                                  isOn ? "translate-x-4 bg-black" : "translate-x-0 bg-white"
+                                className={`pointer-events-none inline-block h-4 w-4 transform rounded-[1px] transition-transform ${
+                                  isOn
+                                    ? "translate-x-4 bg-paper-ink"
+                                    : "translate-x-0 bg-ink-secondary"
                                 }`}
                               />
                             </button>
