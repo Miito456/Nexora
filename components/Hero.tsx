@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Sparkles, ArrowRight, Zap, Check } from "lucide-react";
+import { Sparkles, ArrowRight } from "lucide-react";
 import { sound } from "@/lib/audio";
 
 interface HeroProps {
@@ -236,41 +236,6 @@ export function Hero({ onOpenWaitlist }: HeroProps) {
             + teams already on the waitlist
           </p>
         </motion.div>
-      </motion.div>
-
-      {/* Floating 3D Micro-widgets (Left & Right) */}
-      <motion.div
-        initial={{ opacity: 0, x: -30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, delay: 0.95 }}
-        className="hero__float hero__float--left hidden xl:flex absolute left-[3.5%] top-[42%] z-20 items-center gap-3 rounded-2xl border border-white/15 bg-[#161515]/75 px-4 py-2.5 backdrop-blur-xl shadow-2xl transition-transform hover:scale-105 cursor-default"
-      >
-        <div className="grid h-8 w-8 place-items-center rounded-lg bg-accent/20 text-accent">
-          <Zap className="h-4 w-4" />
-        </div>
-        <div className="text-left">
-          <strong className="block text-xs font-semibold text-white leading-tight">
-            +42% Efficiency
-          </strong>
-          <span className="text-[11px] text-muted">Automated team sync</span>
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, x: 30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, delay: 1.05 }}
-        className="hero__float hero__float--right hidden xl:flex absolute right-[3.5%] top-[50%] z-20 items-center gap-3 rounded-2xl border border-white/15 bg-[#161515]/75 px-4 py-2.5 backdrop-blur-xl shadow-2xl transition-transform hover:scale-105 cursor-default"
-      >
-        <div className="grid h-8 w-8 place-items-center rounded-lg bg-emerald/20 text-emerald">
-          <Check className="h-4 w-4" />
-        </div>
-        <div className="text-left">
-          <strong className="block text-xs font-semibold text-white leading-tight">
-            14 Deals Won
-          </strong>
-          <span className="text-[11px] text-muted">$118k closed this week</span>
-        </div>
       </motion.div>
 
       {/* Scroll Down Indicator */}
