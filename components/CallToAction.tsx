@@ -10,53 +10,49 @@ interface CTAProps {
 
 export function CallToAction({ onOpenWaitlist, onOpenDemo }: CTAProps) {
   return (
-    <section id="demo" className="py-16 sm:py-24">
-      <div className="mx-auto w-[min(1240px,100%-32px)] sm:w-[min(1240px,100%-48px)]">
-        <div className="relative overflow-hidden rounded-[4px] border border-line-bright px-6 py-12 sm:px-12 sm:py-16">
-          {/* Alpine Photo Background (No backdrop-blur) */}
+    <section className="pt-4 sm:pt-6 pb-12 sm:pb-16">
+      <div className="mx-auto w-[min(900px,100%-48px)]">
+        <div className="relative overflow-hidden rounded-3xl py-16 sm:py-20 px-6 sm:px-12 text-center shadow-2xl">
+          {/* Alpine Background */}
           <div className="absolute inset-0 z-0">
             <Image
               src="/images/peak.jpg"
               alt="Mountain summit at dusk"
               fill
-              className="object-cover brightness-50"
-              sizes="1240px"
+              className="object-cover brightness-60"
+              sizes="900px"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-canvas/95 via-canvas/85 to-canvas/65" />
+            <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]" />
           </div>
 
-          {/* Asymmetric Horizontal Split Content */}
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-4xl sm:text-5xl font-normal tracking-tight text-ink leading-[1.04]">
-                Move your roster off spreadsheets this week.
-              </h2>
-              <p className="mt-4 text-sm sm:text-base text-ink-secondary max-w-xl leading-relaxed">
-                Start with a clean directory, import your current team in minutes, and keep every
-                permission change recorded in one place.
-              </p>
-            </div>
+          {/* Content */}
+          <div className="relative z-10 mx-auto max-w-xl">
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-white leading-tight">
+              Bring your team management into one place
+            </h2>
+            <p className="mt-4 text-xs sm:text-sm text-white/80 max-w-md mx-auto">
+              Manage users, roles, projects, and activity with a single, intuitive dashboard built to
+              keep your team organized and in control.
+            </p>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <button
-                type="button"
                 onClick={() => {
                   sound.play("click");
                   onOpenWaitlist();
                 }}
-                className="rounded-[3px] bg-paper px-6 py-3 text-sm font-semibold text-paper-ink transition-colors hover:bg-copper-soft"
+                className="btn-shimmer rounded-full bg-[#141414] border border-white/20 px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xl hover:bg-black"
               >
-                Request workspace access →
+                Get Free Trial
               </button>
               <button
-                type="button"
                 onClick={() => {
                   sound.play("click");
                   onOpenDemo();
                 }}
-                className="rounded-[3px] border border-line-bright bg-canvas px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-copper hover:text-copper-soft"
+                className="btn-shimmer rounded-full bg-white px-6 py-2.5 text-xs sm:text-sm font-semibold text-black shadow-xl hover:bg-white/90"
               >
-                Schedule walkthrough
+                Book a Demo
               </button>
             </div>
           </div>

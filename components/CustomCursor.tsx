@@ -13,6 +13,7 @@ export function CustomCursor() {
   const cursorY = useSpring(-100, springConfig);
 
   useEffect(() => {
+    // Only show on desktop / devices with hover capability
     if (window.matchMedia("(hover: none)").matches) return;
 
     const moveCursor = (e: MouseEvent) => {
@@ -54,9 +55,19 @@ export function CustomCursor() {
 
   return (
     <>
-      {/* Outer interactive ring (no backdrop-filter) */}
+      {/* Background ambient glow */}
       <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-[9998] rounded-full border border-ink-secondary"
+        className="pointer-events-none fixed left-0 top-0 z-0 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 blur-3xl"
+        style={{
+          x: cursorX,
+          y: cursorY,
+          background: "radial-gradient(circle, rgba(243,163,92,0.08) 0%, transparent 65%)",
+        }}
+      />
+
+      {/* Outer interactive ring */}
+      <motion.div
+        className="pointer-events-none fixed left-0 top-0 z-[9998] rounded-full border border-white/50 backdrop-blur-[1px]"
         style={{
           x: cursorX,
           y: cursorY,
@@ -64,17 +75,18 @@ export function CustomCursor() {
           translateY: "-50%",
         }}
         animate={{
-          width: isHovered ? 44 : 28,
-          height: isHovered ? 44 : 28,
+          width: isHovered ? 52 : 32,
+          height: isHovered ? 52 : 32,
           scale: isActive ? 0.85 : 1,
-          borderColor: isHovered ? "rgba(235, 158, 104, 0.9)" : "rgba(210, 204, 194, 0.45)",
+          borderColor: isHovered ? "rgba(255, 255, 255, 0.9)" : "rgba(255, 255, 255, 0.4)",
+          backgroundColor: isHovered ? "rgba(255, 255, 255, 0.08)" : "transparent",
         }}
         transition={{ type: "spring", damping: 25, stiffness: 350 }}
       />
 
       {/* Inner precise dot */}
       <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-[9999] h-1.5 w-1.5 rounded-full bg-ink"
+        className="pointer-events-none fixed left-0 top-0 z-[9999] h-1.5 w-1.5 rounded-full bg-white"
         style={{
           x: cursorX,
           y: cursorY,
